@@ -71,7 +71,7 @@ jobs:
             ${{ steps.image.outputs.name }}:latest
 
   deploy:
-    if: ${{ vars.DEPLOY_TO_EC2 == 'true' && github.ref == 'refs/heads/main' }}
+    if: github.ref == 'refs/heads/main'
     needs: publish
     runs-on: ubuntu-latest
     steps:
