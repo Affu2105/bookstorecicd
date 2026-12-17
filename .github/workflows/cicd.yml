@@ -86,6 +86,23 @@ jobs:
           IMAGE: ${{ needs.publish.outputs.image }}:${{ github.sha }}
         run: |
           set -euo pipefail
+          [[ -n "$EC2_HOST" ]] || { echo "::error::Missing GitHub Actions secret: EC2_HOST"; exit 1; }
+          [[ -n "$EC2_USER" ]] || { echo "::error::Missing GitHub Actions secret: EC2_USER"; exit 1; }
+          [[ -n "$EC2_SSH_KEY" ]] || { echo "::error::Missing GitHub Actions secret: EC2_SSH_KEY"; exit 1; }
+          [[ -n "$EC2_KNOWN_HOSTS" ]] || { echo "::error::Missing GitHub Actions secret: EC2_KNOWN_HOSTS"; exit 1; }
+          [[ -n "$GHCR_USERNAME" ]] || { echo "::error::Missing GitHub Actions secret: GHCR_USERNAME"; exit 1; }
+          [[ -n "$GHCR_READ_TOKEN" ]] || { echo "::error::Missing GitHub Actions secret: GHCR_READ_TOKEN"; exit 1; }
+
+          if [[ "$EC2_HOST" == *"://"* || "$EC2_HOST" == *"@"* || "$EC2_HOST" == *"/"* || "$EC2_HOST" == *" "* ]]; then
+            echo "::error::EC2_HOST must be only the public IP address or hostname."
+            exit 1
+          fi
+
+          if [[ "$EC2_USER" == *"@"* || "$EC2_USER" == *" "* ]]; then
+            echo "::error::EC2_USER must be only the SSH login name, such as ec2-user or ubuntu."
+            exit 1
+          fi
+
           mkdir -p "$HOME/.ssh"
           printf '%s\n' "$EC2_SSH_KEY" > "$HOME/.ssh/ec2_key"
           chmod 600 "$HOME/.ssh/ec2_key"
